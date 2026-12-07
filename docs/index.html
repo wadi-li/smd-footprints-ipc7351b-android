@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>Справочник посадочных мест IPC-7351B (R / C / L)</title>
+<title>Справочник посадочных мест IPC-7351B (R / C / L / CAPMP)</title>
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--ink:#1d2733;--mut:#5d6b7a;--acc:#1f6feb;--line:#dde3ea;--inbd:#c9d2dc;--inbg:#fff;--th:#eef2f7;--svgbg:#fbfcfd;--svgbd:#e3e8ee;--hdr:#1d2733;--hdrmut:#b9c4d0;--warn:#b54708;--padf:#e3a63b;--pads:#9a6a12;--bodys:#4a6fa5;--cys:#c0392b;--cross:#333;--shadow:0 1px 3px rgba(0,0,0,.08);--code:#eef2f7}
 [data-theme=dark]{--bg:#0f1419;--card:#1a2129;--ink:#dde4ec;--mut:#93a1b0;--acc:#3b82f6;--line:#2c3742;--inbd:#3a4653;--inbg:#11171d;--th:#232c36;--svgbg:#12181e;--svgbd:#2c3742;--hdr:#0a0e12;--hdrmut:#8696a7;--warn:#f59e0b;--padf:#d19a3a;--pads:#f0c06a;--bodys:#7aa2e0;--cys:#ef6b5b;--cross:#ccc;--shadow:0 1px 3px rgba(0,0,0,.5);--code:#232c36}
@@ -35,7 +35,8 @@ th,td{border:1px solid var(--line);padding:5px 8px;text-align:center;white-space
 th{background:var(--th);font-weight:600}
 td.l{text-align:left}
 .corr{color:var(--warn);font-weight:700}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid3>*{min-width:0}
 @media(max-width:1000px){.grid3{grid-template-columns:1fr}}
 .lvl h3{margin:0 0 4px;font-size:14px}
 .lvl .sub{color:var(--mut);font-size:12px;margin-bottom:8px}
@@ -65,7 +66,7 @@ header h1{font-size:16px}header p{display:none}
 main{padding:8px}.card{padding:10px;border-radius:8px}
 .row{gap:8px}.row>label{flex:1 1 45%}
 select,input{font-size:16px}input[type=number]{width:100%;min-width:60px}
-.seg{width:100%}.seg button{flex:1;padding:9px 4px}
+.seg{width:100%;flex-wrap:wrap}.seg button{flex:1 1 30%;padding:9px 4px;border-bottom:1px solid var(--inbd)}
 th,td{padding:4px 5px;font-size:12.5px}
 .card>table,.lvl table,.md table{display:block;overflow-x:auto}
 .exp .grp{border-right:0;padding-right:0;width:100%}
@@ -76,8 +77,8 @@ th,td{padding:4px 5px;font-size:12.5px}
 </head>
 <body>
 <header>
-<div><h1>Справочник посадочных мест чип-компонентов по IPC-7351B</h1>
-<p>v1.0 • Резисторы, конденсаторы, дроссели • Level A (Most), Level B (Nominal), Level C (Least) • размеры в мм</p></div>
+<div><h1>Справочник посадочных мест SMD-компонентов по IPC-7351B</h1>
+<p>v1.1 • Резисторы, конденсаторы, дроссели, танталовые и полимерные конденсаторы • Level A (Most), Level B (Nominal), Level C (Least) • размеры в мм</p></div>
 <div style="display:flex;gap:8px">
 <button class="hbtn" id="helpBtn">📖 Инструкция</button>
 <button class="hbtn" id="themeBtn">☾ Тёмная</button>
@@ -86,7 +87,7 @@ th,td{padding:4px 5px;font-size:12.5px}
 <main>
 <div class="card"><div class="row">
 <label>Тип элемента
-<div class="seg" id="typeSeg"><button data-t="R" class="on">Резистор</button><button data-t="C">Конденсатор</button><button data-t="L">Дроссель</button></div></label>
+<div class="seg" id="typeSeg"><button data-t="R" class="on">Резистор</button><button data-t="C">Конденсатор</button><button data-t="L">Дроссель</button><button data-t="T">Тантал</button><button data-t="P">Полимер</button></div></label>
 <label>Типоразмер (EIA / метрич.)<select id="size"></select></label>
 <label>F — допуск изготовления ПП<input type="number" id="F" step="0.005" value="0.05"></label>
 <label>P — точность установки<input type="number" id="P" step="0.005" value="0.025"></label>
@@ -102,8 +103,9 @@ th,td{padding:4px 5px;font-size:12.5px}
 <table>
 <tr><th>Параметр</th><th>Номинал</th><th>± допуск</th><th>Мин</th><th>Макс</th></tr>
 <tr><td class="l">Длина L (вдоль оси)</td><td><input type="number" step="0.01" id="L"></td><td><input type="number" step="0.01" id="Lt"></td><td id="Lmin"></td><td id="Lmax"></td></tr>
-<tr><td class="l">Ширина W (поперёк оси)</td><td><input type="number" step="0.01" id="W"></td><td><input type="number" step="0.01" id="Wt"></td><td id="Wmin"></td><td id="Wmax"></td></tr>
-<tr><td class="l">Вывод T (металлизация снизу)</td><td><input type="number" step="0.01" id="T"></td><td><input type="number" step="0.01" id="Tt"></td><td id="Tmin"></td><td id="Tmax"></td></tr>
+<tr><td class="l" id="wlab">Ширина W (поперёк оси)</td><td><input type="number" step="0.01" id="W"></td><td><input type="number" step="0.01" id="Wt"></td><td id="Wmin"></td><td id="Wmax"></td></tr>
+<tr><td class="l" id="tlab">Вывод T (металлизация снизу)</td><td><input type="number" step="0.01" id="T"></td><td><input type="number" step="0.01" id="Tt"></td><td id="Tmin"></td><td id="Tmax"></td></tr>
+<tr id="w1row" hidden><td class="l">Ширина вывода W1 (для площадки)</td><td><input type="number" step="0.01" id="W1"></td><td><input type="number" step="0.01" id="W1t"></td><td id="W1min"></td><td id="W1max"></td></tr>
 <tr><td class="l">Высота H макс. (для имени IPC)</td><td><input type="number" step="0.01" id="H"></td><td>—</td><td>—</td><td id="Hmax"></td></tr>
 <tr><td class="l">Зазор между выводами S</td><td>—</td><td>—</td><td id="Smin"></td><td id="Smax"></td></tr>
 </table><p class="note" id="src"></p></div>
@@ -117,6 +119,7 @@ th,td{padding:4px 5px;font-size:12.5px}
 <div class="card"><details><summary>Методика расчёта и коэффициенты J (можно править)</summary>
 <div style="margin-top:10px" class="small">
 <p>Z = Lmin + 2·J<sub>T</sub> + √(C<sub>L</sub>² + F² + P²)<br>G = S<sub>max,RMS</sub> − 2·J<sub>H</sub> − √(C<sub>S,RMS</sub>² + F² + P²)<br>X = Wmin + 2·J<sub>S</sub> + √(C<sub>W</sub>² + F² + P²)</p>
+<p>Для формованных полярных корпусов (CAPMP, тантал и полимер, табл. 3-13) Z считается с J<sub>H</sub> (пятка, снаружи), G — с J<sub>T</sub> (носок, под корпусом), а X — по ширине вывода W1 вместо ширины корпуса W.</p>
 <p>Полное описание — в разделе «📖 Инструкция».</p>
 <div style="overflow-x:auto"><table id="jtab"></table></div></div></details></div>
 </main>
